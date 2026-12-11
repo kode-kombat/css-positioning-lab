@@ -59,7 +59,7 @@ function mainMeasure() {
  const top = document.elementFromPoint(probe.x,probe.y)?.closest('[data-layer]')?.dataset.layer;
  return {mode, parentZ: getComputedStyle(card).zIndex, childZ: getComputedStyle(menu).zIndex, neighborZ: getComputedStyle(neighbor).zIndex, overflow: getComputedStyle(card).overflow, probe, top, parent: {left:a.left,top:a.top,bottom:a.bottom,width:a.width,height:a.height}, menu: {left:m.left,top:m.top,bottom:m.bottom,width:m.width,height:m.height}, neighbor: {left:b.left,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};
 }
-function applyMode(value) {
+function applyMode(value, reveal = false) {
  mode=value;card.style.zIndex='1';card.style.overflow='visible';menu.style.zIndex='9999';
  if(value==='wrong') menu.style.zIndex='999999';
  if(['fixed','clip','clip-high','quiz'].includes(value)) card.style.zIndex='3';
@@ -68,15 +68,16 @@ function applyMode(value) {
  if(value==='clip-high'){card.style.zIndex='999999';menu.style.zIndex='999999';}
  if(value==='quiz') menu.style.zIndex='1';
  document.querySelector('#status').textContent='Mode: '+value+'. Numbers and hit-test are below.';
+ if(reveal) document.querySelector('.stage').scrollIntoView({block:'center',behavior:'instant'});
  document.querySelector('#metrics').textContent=JSON.stringify(mainMeasure(),null,2);
 }
-for(const button of document.querySelectorAll('[data-mode]')) button.onclick=()=>applyMode(button.dataset.mode);
+for(const button of document.querySelectorAll('[data-mode]')) button.onclick=()=>applyMode(button.dataset.mode,true);
 const exceptionStage=document.querySelector('.exception-stage'),one=document.querySelector('.item-one'),two=document.querySelector('.item-two');
 function exceptionMeasure(){const a=one.getBoundingClientRect(),b=two.getBoundingClientRect();const probe={x:b.left+Math.min(20,(a.right-b.left)/2),y:b.top+40};return {display:getComputedStyle(exceptionStage).display,itemPosition:getComputedStyle(one).position,itemZ:getComputedStyle(one).zIndex,probe,top:document.elementFromPoint(probe.x,probe.y)?.closest('[data-layer]')?.dataset.layer};}
-function exceptionReport(){document.querySelector('#exception').textContent=JSON.stringify(exceptionMeasure(),null,2);}
-document.querySelector('#flex').onclick=()=>{exceptionStage.classList.remove('grid');one.style.zIndex='3';exceptionReport()};
-document.querySelector('#grid').onclick=()=>{exceptionStage.classList.add('grid');one.style.zIndex='3';exceptionReport()};
-document.querySelector('#auto').onclick=()=>{one.style.zIndex='auto';exceptionReport()};
+function exceptionReport(reveal=false){if(reveal)exceptionStage.scrollIntoView({block:'center',behavior:'instant'});document.querySelector('#exception').textContent=JSON.stringify(exceptionMeasure(),null,2);}
+document.querySelector('#flex').onclick=()=>{exceptionStage.classList.remove('grid');one.style.zIndex='3';exceptionReport(true)};
+document.querySelector('#grid').onclick=()=>{exceptionStage.classList.add('grid');one.style.zIndex='3';exceptionReport(true)};
+document.querySelector('#auto').onclick=()=>{one.style.zIndex='auto';exceptionReport(true)};
 window.mainMeasure=mainMeasure;window.exceptionMeasure=exceptionMeasure;window.applyMode=applyMode;
 window.addEventListener('resize',()=>{document.querySelector('#metrics').textContent=JSON.stringify(mainMeasure(),null,2);exceptionReport()});applyMode('original');exceptionReport();
 </script></body></html>
