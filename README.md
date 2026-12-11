@@ -15,3 +15,7 @@ Actual native Chrome159 tests covered1440px desktop,390px phone and320px narrow 
 Companion tutorials and articles: https://kodekombat.com/learn . New scheduled articles appear only with publicly available matching videos. The practice exercises themselves are available now.
 
 Sources: [MDN stacking context](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context), [MDN containing block](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block), [MDN margin collapsing](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Mastering_margin_collapsing). Original fixtures and prose; creator explanations informed topic research, not copied exercises.
+
+## Practice with an assistant
+
+[Use the topic-specific AI debugging prompts](AI-PROMPTS.md). Supply the stated context, compare the expected diagnosis with the measured result, and use the focused follow-up when a suggestion fails. These are authored prompts and checks, not guaranteed model answers.
