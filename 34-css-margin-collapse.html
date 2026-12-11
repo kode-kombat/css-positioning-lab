@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-child margin and the card background</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px; font: 18px/1.5 system-ui; color: #202328; background: #f4f4ee; }
+main { max-width: 850px; margin: auto; }
+h1 { font-size: 28px; }
+button { font: inherit; margin: 0 8px 12px 0; padding: 8px; }
+.stage { display: flow-root; width: 100%; background: #d8e7fa; }
+.card { background: #c9dfd2; }
+.card h2 { margin: 40px 0 0; font-size: 24px; line-height: 1; }
+.card .body { height: 100px; }
+.stage.larger .card h2 { margin-top: 80px; }
+.stage.fixed .card { display: flow-root; }
+.stage.padding .card { padding-top: 1px; }
+.stage.border .card { border-top: 1px solid transparent; }
+.stage.flex .card { display: flex; flex-direction: column; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+<h1>Harry's ordinary report card</h1>
+<p>The blue stage marks the outside. Green is the card background. Its first heading has a 40px top margin; the card itself has no margin, border or padding.</p>
+<button data-mode="original">Reset</button>
+<button data-mode="larger">Try a larger child margin</button>
+<button data-mode="fixed">Use flow-root on the card</button>
+<button data-mode="padding">Use 1px top padding</button>
+<button data-mode="border">Use 1px top border</button>
+<button data-mode="flex">Use a column flex layout</button>
+<div class="stage" id="stage">
+  <section class="card">
+    <h2>Harry's report</h2>
+    <div class="body">One ordinary card. No positioning or transforms.</div>
+  </section>
+</div>
+<p id="status" role="status">Original: the child's margin can collapse with its parent.</p>
+<pre id="metrics"></pre>
+</main>
+<script>
+const stage = document.getElementById('stage');
+function measure() {
+  const card = stage.querySelector('.card');
+  const heading = card.querySelector('h2');
+  const s = stage.getBoundingClientRect(), c = card.getBoundingClientRect(), h = heading.getBoundingClientRect();
+  return {mode: stage.className, cardOffset: c.top-s.top, headingInside: h.top-c.top,
+    headingFromStage: h.top-s.top, cardHeight: c.height, headingHeight: h.height,
+    childMargin: getComputedStyle(heading).marginTop, parentMargin: getComputedStyle(card).marginTop,
+    parentDisplay: getComputedStyle(card).display, pageOverflow: document.documentElement.scrollWidth>innerWidth};
+}
+function setMode(mode) {
+  stage.className = 'stage' + (mode === 'original' ? '' : ' '+mode);
+  document.getElementById('status').textContent = ({original:'Original: first-child and parent top margins can collapse.',larger:'Only the child margin changed to 80px.',fixed:'Only the card display changed to flow-root; child margin remains 40px.',padding:'1px top padding separates the margins and adds 1px geometry.',border:'1px top border separates the margins and adds 1px geometry.',flex:'A column flex layout changes the child layout model.'})[mode];
+  document.getElementById('metrics').textContent = JSON.stringify(measure(),null,2);
+}
+for (const button of document.querySelectorAll('button[data-mode]')) button.onclick=()=>setMode(button.dataset.mode);
+window.measure=measure;window.setMode=setMode;window.addEventListener('resize',()=>{document.getElementById('metrics').textContent=JSON.stringify(measure(),null,2)});setMode('original');
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fixed positioning: choose its containing block</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 18px/1.5 system-ui; background: #12151b; color: #f5f6fa; }
+.intro { height: 180px; padding: 60px 16px 0; }
+.panel { height: 800px; border: 4px solid #70bfff; background: #243246; transform: translateZ(0); }
+.panel p { margin: 0; padding: 80px 16px; }
+.badge { position: fixed; top: 16px; left: 16px; z-index: 1; padding: 12px; background: #ff9a55; color: #151515; }
+.after { height: 1000px; padding: 24px 16px; }
+.controls { position: absolute; top: 1120px; left: 16px; right: 16px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+button { font: inherit; margin: 4px; padding: 8px; }
+</style>
+<div class="intro">Tony wants a notification fixed to the viewport.</div>
+<section class="panel" id="panel"><div class="badge" id="badge">Tony: saved</div><p>The notification starts inside this transformed panel.</p></section>
+<div class="after">Scroll the document. Use the controls below or run lab.setMode in DevTools.</div>
+<div class="controls"><button data-mode="broken">Reset: transformed</button><button data-mode="wrong">Try higher z-index</button><button data-mode="remove">Remove transform</button><button data-mode="outside">Keep transform, move notification</button><button data-mode="relative">Relative only</button><pre id="reading"></pre></div>
+<script>
+const panel = document.querySelector('#panel');
+const badge = document.querySelector('#badge');
+function setMode(mode) {
+  panel.append(badge);
+  panel.style.transform = 'translateZ(0)';
+  panel.style.position = 'static';
+  badge.style.zIndex = mode === 'wrong' ? '999999' : '1';
+  if (mode === 'remove' || mode === 'relative') panel.style.transform = 'none';
+  if (mode === 'relative') panel.style.position = 'relative';
+  if (mode === 'outside') document.body.append(badge);
+  measure();
+}
+function measure() {
+  const rect = badge.getBoundingClientRect();
+  const result = {scrollY, top: rect.top, left: rect.left, transform: getComputedStyle(panel).transform, parent: badge.parentElement.id || 'body'};
+  document.querySelector('#reading').textContent = JSON.stringify(result, null, 2);
+  return result;
+}
+window.lab = {setMode, measure};
+addEventListener('scroll', measure);
+document.querySelectorAll('button').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+measure();
+</script></html>
